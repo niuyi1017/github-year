@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11165e">
+  <meta name="description" content="用 GitHub 公开提交与自己选定的私有仓库，回顾最忙的一天、最晚的一次提交和最常回去的项目。">
+  <title>我的代码年报 · GitHub</title>
+  <link rel="icon" href="./heart.svg">
+  <link rel="preload" href="./fonts/fusion.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./art/dusk.png" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./story-en.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 16 16">
+      <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+    </symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><g class="line"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></g></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" class="line"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" class="line"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" class="line"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><g class="line"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3m-4.5 4v3"/></g></symbol>
+    <symbol id="star" viewBox="0 0 11 11"><path fill="currentColor" d="M5 0h1v3h1v1h1v1h3v1H8v1H7v1H6v3H5V8H4V7H3V6H0V5h3V4h1V3h1z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" class="line"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="line"/><path fill="currentColor" d="M10 7.8v8.4l6.6-4.2z"/></symbol>
+  </svg>
+  <div class="world" aria-hidden="true">
+    <div class="sky dusk"></div><div class="sky night"></div><div class="sky dawn"></div>
+    <div id="stars"></div><div class="meteor"></div>
+    <div class="bubble">
+      <svg viewBox="0 0 27 24" shape-rendering="crispEdges">
+        <path fill="#21194b" d="M4 0h19v1h2v1h1v2h1v12h-1v2h-1v1h-2v1h-3v4h-2v-1h-2v-1h-2v-1h-1v-1H4v-1H2v-1H1v-2H0V4h1V2h1V1h2z"/>
+        <path fill="#ffc6bf" d="M4 2h19v1h2v13h-1v1h-1v1h-5v3h-1v-1h-2v-1h-1v-1H4v-1H3v-1H2V3h2z"/>
+        <path fill="#fff7df" d="M4 1h19v1h2v2h1v10h-1v1h-1v1H3v-1H2v-1H1V4h1V2h2z"/>
+        <image href="./heart.svg" x="7" y="4" width="13" height="11"/>
+      </svg>
+    </div>
+  </div>
+  <header>
+    <button id="brand" aria-label="GitHub 代码年报首页"><svg><use href="#github"/></svg>GitHub</button>
+    <div class="actions">
+      <button class="pill" id="language" aria-label="Switch to English" lang="en">EN</button>
+      <button class="pill" id="logout" hidden>退出登录</button>
+      <label class="pill" id="years"><svg><use href="#cal"/></svg><span>切换年份</span><svg><use href="#drop"/></svg>
+        <select id="year" aria-label="选择报告年份"></select>
+      </label>
+      <button class="pill" id="status" hidden></button>
+      <button id="leave" class="pill circle" aria-label="回到首页" hidden><svg><use href="#close"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="cover" aria-labelledby="title">
+      <h1 id="title">
+        <span id="digits"></span>
+        <span class="cover-title">我的代码年报</span>
+      </h1>
+      <p>这一年，你在 GitHub 写下了怎样的故事？</p>
+      <div class="start">
+        <button class="primary" id="generate"><svg><use href="#github"/></svg><span>生成我的年报</span><svg class="arrow"><use href="#arrow"/></svg></button>
+        <button id="demo"><svg><use href="#play"/></svg><span>查看示例</span></button>
+      </div>
+      <label class="scope"><input type="checkbox" id="private" autocomplete="off"><i aria-hidden="true"></i><span>包含私有仓库</span></label>
+    </section>
+    <section id="story" hidden aria-live="polite" aria-atomic="true"></section>
+  </main>
+  <footer>
+    <button id="privacy"><svg><use href="#lock"/></svg>只读授权 <span>·</span> 数据与隐私</button>
+    <nav hidden aria-label="翻阅报告">
+      <button class="circle pill" id="prev" aria-label="上一页"><svg><use href="#arrow"/></svg></button>
+      <div id="steps"></div>
+      <button id="contents" type="button">目录</button>
+      <button class="circle pill" id="next" aria-label="下一页"><svg><use href="#arrow"/></svg></button>
+    </nav>
+    <button class="pill" id="upgrade" hidden><svg><use href="#lock"/></svg><span>加入私有仓库</span></button>
+  </footer>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <button class="circle" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <h2 id="dialog-title"></h2><div id="dialog-content"></div>
+  </dialog>
+  <noscript>请开启 JavaScript 以生成并阅读年报。</noscript>
+</body>
+</html>

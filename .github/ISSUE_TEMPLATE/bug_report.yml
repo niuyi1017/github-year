@@ -1,0 +1,36 @@
+name: 问题反馈 / Bug report
+description: 用模拟数据复现异常行为。 Reproduce unexpected behavior with synthetic data.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **此处公开。安全漏洞或疑似泄露请改按仓库根目录的 `SECURITY.md` 处理。**
+        不要粘贴真实年报、私有仓库信息、授权回调地址、日志、Cookie、令牌或密钥。截图请使用模拟数据。
+
+        **This issue is public.** For security concerns, follow `SECURITY.md`. Use synthetic data only. Never share private details, credentials, callback URLs or raw logs.
+  - type: input
+    id: environment
+    attributes:
+      label: 使用环境 / Environment
+      description: 说明部署方式、浏览器或设备、界面语言和报告模式。 Include hosting, browser or device, language and report mode.
+      placeholder: Vercel · iOS Safari · 中文 · 模拟年报
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 从哪个页面开始，选择了什么，如何触发问题？ Which page, selections and actions trigger the problem?
+      placeholder: |
+        1. 打开完整版模拟年报
+        2. 切换到英文
+        3. 保存年度海报
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+      description: 统计问题请附模拟输入、年份和时区。 For calculation errors, include sample inputs, year and time zone.
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+demo.html text eol=lf linguist-generated=true -diff
+public/qr.mjs linguist-vendored=true

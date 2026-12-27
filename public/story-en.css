@@ -1,0 +1,16 @@
+html:lang(en) #story { line-height: 1.58; text-wrap: pretty }
+html:lang(en) #story .chapter { letter-spacing: .04em }
+html:lang(en) #story .chapter span { flex: none; white-space: nowrap }
+html:lang(en) #story .badge-title { font-size: min(calc(var(--book) / 7.6), 10svh) }
+html:lang(en) .ranks li { gap: .48em }
+html:lang(en) .ranks b { font-size: .85em }
+html:lang(en) #story .bars[style="--n:12"] .bar span { font-size: .78em }
+html:lang(en) #story .start { gap: .85em }
+html:lang(en) #story .start button { letter-spacing: 0; padding-inline: 1em }
+html:lang(en) #story figcaption { gap: .5em }
+@media(max-width:380px), (orientation:landscape) and (max-height:500px) {
+  html:lang(en) #story .start button { padding-inline: .8em; font-size: 13px }
+  html:lang(en) #story .big:not(.lang,.badge-title) { font-size: min(16vw,9svh) }
+  html:lang(en) #story figcaption { font-size: 12px }
+  html:lang(en) #story .legend { gap: 3px }
+}

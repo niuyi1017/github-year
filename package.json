@@ -1,0 +1,27 @@
+{
+  "name": "github-year",
+  "version": "2.0.0",
+  "description": "A bilingual, pixel-art GitHub year in review with optional private repositories and shareable posters.",
+  "license": "MIT",
+  "homepage": "https://github-year-in-code.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niuyi1017/github-year.git"
+  },
+  "bugs": "https://github.com/niuyi1017/github-year/issues",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "local": "node --env-file-if-exists=.env server.mjs --local-setup",
+    "setup": "node setup.mjs",
+    "setup:vercel": "node setup-vercel.mjs",
+    "demo": "node build-demo.mjs",
+    "build:vercel": "node --env-file-if-exists=.env build-site.mjs vercel",
+    "build:pages": "node --env-file-if-exists=.env build-site.mjs pages",
+    "check:release": "node --env-file-if-exists=.env release.mjs --check",
+    "package:source": "node --env-file-if-exists=.env release.mjs --pack",
+    "test": "node --test"
+  }
+}

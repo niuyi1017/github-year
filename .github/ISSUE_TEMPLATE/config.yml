@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全与隐私问题 / Security and privacy
+    url: https://github.com/niuyi1017/github-year/security/policy
+    about: 请私下报告漏洞，不要在 Issue 中公开敏感数据。 Report vulnerabilities privately.
