@@ -24,6 +24,12 @@ Use case: illustration-story. Draw another scene for the final chapter based on 
 - [年份字形](../public/cover.mjs)由像素矩阵构建，封面与分享海报共用。[像素爱心](../public/heart.svg)用于封面和站点图标。
 - GitHub 标志用于说明数据来源。本项目是独立演示。
 
+## 配乐 · Soundtrack
+
+[《提交之后》 / After the Commit](../public/audio/after-the-commit.mp3) 是为年报使用 OpenAI Sound 生成的 96 秒原创纯音乐。电钢琴和合成器交替演奏，轻柔的鼓刷伴随翻页。在线版按需加载 MP3，离线版内嵌相同音轨。
+
+OpenAI Sound generated this 96-second instrumental for the recap. The electric piano and a soft synth trade a short melody over brushed percussion. The player loops the same track across chapters.
+
 ## 浏览器预览
 
 [桌面封面](cover.png) · [手机封面](mobile.png) · [英文封面](cover-en.png)

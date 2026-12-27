@@ -132,6 +132,20 @@ test('report and signed-in extras use the local year on both sides of UTC New Ye
   }
 })
 
+test('background music is opt-in and served locally as MP3',async t=>{
+  const {visit}=await fixture(t)
+  const page=await visit('/')
+  const audio=page.body.match(/<audio\b[^>]*>/)?.[0]
+  assert.match(audio,/ loop /)
+  assert.match(audio,/ preload="none"/)
+  assert.doesNotMatch(audio,/ (autoplay|src)\b/)
+  const source=audio.match(/ data-src="\.(\/audio\/[^"]+\.mp3)"/)[1]
+  const track=await visit(source,'','HEAD')
+  assert.equal(track.status,200)
+  assert.equal(track.headers['content-type'],'audio/mpeg')
+  assert.ok(Number(track.headers['content-length'])>0)
+})
+
 test('static assets can be revalidated on return from GitHub, sessions cannot',async t=>{
   const {visit}=await fixture(t)
   const head=await visit('/art/dusk.png','','HEAD')

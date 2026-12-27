@@ -18,6 +18,7 @@ export const files = [
   'public/awards.mjs', 'public/book.mjs', 'public/insights.mjs', 'public/stats.mjs',
   ...['extras','awards','history','impact','book'].map(s=>'test/'+s+'.test.mjs'),
   'public/index.html', 'public/style.css', 'public/story-en.css', 'public/heart.svg',
+  'public/audio/after-the-commit.mp3',
   ...['app','cover','demo','guest','locale','poster','progress','qr','story'].map(s=>'public/'+s+'.mjs'),
   ...['dawn','dusk','night'].map(s=>'public/art/'+s+'.png'),
   'public/fonts/fusion.woff2', 'public/fonts/OFL.txt',

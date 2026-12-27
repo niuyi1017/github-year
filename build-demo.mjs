@@ -30,6 +30,7 @@ const codeLicenses = [read('../LICENSE'), read('qr.mjs').split('*/')[0]+'*/'].jo
 const html = read('index.html')
   .replace('<html ', '<html data-offline ')
   .replaceAll('./heart.svg', asset('heart.svg', 'image/svg+xml'))
+  .replace('./audio/after-the-commit.mp3', asset('audio/after-the-commit.mp3','audio/mpeg'))
   .replace(/\s*<link rel="preload"[^>]*>/g, '')
   .replace('<link rel="stylesheet" href="./style.css">', () => `<style>${css}</style>`)
   .replace('<link rel="stylesheet" href="./story-en.css">','')

@@ -22,6 +22,8 @@ Enjoyed your recap? [Explore the source on GitHub](https://github.com/niuyi1017/
 
 Swipe on a phone, or use the arrow keys, scroll wheel or navigation controls on a desktop. Tap a day on the heatmap or a bar in a chart to see the numbers behind it. Switch between English and Simplified Chinese without fetching the report again.
 
+Tap the music note in the top right to play [After the Commit](public/audio/after-the-commit.mp3). Tap again to pause. Music starts only on request and keeps playing across chapters and language changes. The [offline demo](demo.html) includes the track.
+
 The [homepage](https://github-year-in-code.vercel.app/) defaults to English and the local time zone for your region. In mainland China it uses Simplified Chinese and Beijing time. A link with `?lang=en` or `?lang=zh` takes priority over your saved language. Switching languages leaves your time zone unchanged.
 
 Check **Privacy** on the homepage for the time zone used in your recap. Static sites, the offline demo and sessions without region information use the device time zone to choose defaults. If neither source is available, the app uses English and UTC.

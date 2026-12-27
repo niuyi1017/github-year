@@ -42,6 +42,45 @@ const scope = $('#private')
 const mode = ()=>scope.checked?'full':'public'
 const authLink = edition=>'/auth/github?'+new URLSearchParams({year:field.value,mode:edition,lang,timeZone})
 
+const track=$('#soundtrack')
+const music=$('#music')
+let resumeMusic=false
+function updateMusic() {
+  const playing=!track.paused && !track.error
+  const retry=music.hasAttribute('data-error')
+  music.title=retry ? t('配乐未能播放，点击重试','Music unavailable. Try again') :
+    playing ? t('暂停配乐《提交之后》','Pause After the Commit') : t('播放配乐《提交之后》','Play After the Commit')
+  music.setAttribute('aria-label',music.title)
+  music.setAttribute('aria-pressed',String(playing))
+}
+async function playMusic() {
+  // Assign the source only on demand, even on browsers that ignore preload.
+  if (!track.hasAttribute('src') || track.error) track.src=track.dataset.src
+  music.removeAttribute('data-error')
+  track.volume=.55
+  try {
+    await track.play()
+  } catch (error) {
+    if (error.name!=='AbortError') music.setAttribute('data-error','')
+  }
+  updateMusic()
+}
+music.onclick=()=>track.paused || track.error ? playMusic() : track.pause()
+track.onplay=track.onpause=updateMusic
+track.onerror=()=>{
+  music.setAttribute('data-error','')
+  updateMusic()
+}
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) {
+    resumeMusic=!track.paused && !track.error
+    track.pause()
+  } else if (resumeMusic) {
+    resumeMusic=false
+    playMusic()
+  }
+})
+
 function reflectUrl() {
   if (offline) return
   const search = new URLSearchParams({year:field.value,lang})
@@ -76,6 +115,7 @@ function localize() {
   label('#language','Switch to English','切换到中文')
   label('#year','选择报告年份','Report year')
   label('#brand','GitHub 代码年报首页','GitHub Year in Code home')
+  updateMusic()
   const source=$('#source-link')
   source.title=t('在 GitHub 查看源码，喜欢的话点个 Star（新标签页打开）','View the source and star this project on GitHub (opens in a new tab)')
   source.setAttribute('aria-label',source.title)
