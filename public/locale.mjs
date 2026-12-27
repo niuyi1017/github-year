@@ -1,11 +1,26 @@
 const key = 'github-year-language'
-export function initialLanguage(query) {
+export function languagePreference(query) {
   if (['en','zh'].includes(query)) return query
   try {
     const saved = localStorage.getItem(key)
     if (['en','zh'].includes(saved)) return saved
   } catch { /* Some browsers block storage when opening the offline edition. */ }
-  return navigator.language?.startsWith('zh') ? 'zh' : 'en'
+}
+
+// Static sites, the offline demo and local servers have no network region.
+function validZone(zone) {
+  if (!zone) return
+  try {
+    new Intl.DateTimeFormat('en',{timeZone:zone})
+    return zone
+  } catch { /* The server and browser may have different time zone data. */ }
+}
+
+export function regionDefaults(region, deviceZone=Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  const device=validZone(deviceZone)
+  const mainland=region?.lang==='zh' || (!region && ['Asia/Shanghai','Asia/Urumqi','Asia/Chongqing','PRC'].includes(device))
+  if (mainland) return {lang:'zh',timeZone:'Asia/Shanghai'}
+  return {lang:'en',timeZone:validZone(region?.timeZone) || device || 'UTC'}
 }
 
 export function rememberLanguage(lang) {

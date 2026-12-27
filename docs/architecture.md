@@ -15,6 +15,8 @@
 
 除离线和纯静态入口外，页面启动时用 `GET /api/session` 查询登录状态、可用生成方式、安装入口和分享地址。界面据此展示选项。每个受保护的接口还会单独检查会话和请求来源。
 
+Vercel 入口还会根据[平台请求头](https://vercel.com/docs/headers/request-headers#x-vercel-ip-country)提供可选的 `region` 字段，只含默认语言和可用的时区。中国大陆使用 `zh` 与 `Asia/Shanghai`，其他地区使用 `en` 与访问地时区。[语言模块](../public/locale.mjs)在缺少地区信息时按设备时区判断，链接和本地偏好只覆盖语言。年份选择、主报告和扩展统计共用同一时区。常驻 Node 服务不读取这些请求头。
+
 ## 登录与会话
 
 1. 页面将年份、时区、语言和报告模式带到 `GET /auth/github`。[认证模块](../server/auth.mjs)生成随机 `state` 和 PKCE 验证值，使用 S256 挑战值跳转到 GitHub。

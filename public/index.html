@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11165e">
-  <meta name="description" content="用 GitHub 公开提交与自己选定的私有仓库，回顾最忙的一天、最晚的一次提交和最常回去的项目。">
-  <title>我的代码年报 · GitHub</title>
+  <meta name="description" content="Rediscover your busiest day, latest commit and favorite projects with a recap of your public GitHub activity and selected private repositories.">
+  <title>My Year in Code · GitHub</title>
   <link rel="icon" href="./heart.svg">
   <link rel="preload" href="./fonts/fusion.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./art/dusk.png" as="image">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./story-en.css">
   <script type="module" src="./app.mjs"></script>
 </head>
-<body>
+<body class="starting">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="github" viewBox="0 0 16 16">
       <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
@@ -40,46 +40,50 @@
     </div>
   </div>
   <header>
-    <button id="brand" aria-label="GitHub 代码年报首页"><svg><use href="#github"/></svg>GitHub</button>
+    <button id="brand" aria-label="GitHub Year in Code home"><svg><use href="#github"/></svg>GitHub</button>
     <div class="actions">
-      <button class="pill" id="language" aria-label="Switch to English" lang="en">EN</button>
-      <button class="pill" id="logout" hidden>退出登录</button>
-      <label class="pill" id="years"><svg><use href="#cal"/></svg><span>切换年份</span><svg><use href="#drop"/></svg>
-        <select id="year" aria-label="选择报告年份"></select>
+      <button class="pill" id="language" aria-label="切换到中文" lang="zh-CN">中文</button>
+      <button class="pill" id="logout" hidden>Sign out</button>
+      <label class="pill" id="years"><svg><use href="#cal"/></svg><span>Year</span><svg><use href="#drop"/></svg>
+        <select id="year" aria-label="Report year"></select>
       </label>
       <button class="pill" id="status" hidden></button>
-      <button id="leave" class="pill circle" aria-label="回到首页" hidden><svg><use href="#close"/></svg></button>
+      <button id="leave" class="pill circle" aria-label="Back to home" hidden><svg><use href="#close"/></svg></button>
     </div>
   </header>
   <main>
     <section id="cover" aria-labelledby="title">
       <h1 id="title">
         <span id="digits"></span>
-        <span class="cover-title">我的代码年报</span>
+        <span class="cover-title">My Year in Code</span>
       </h1>
-      <p>这一年，你在 GitHub 写下了怎样的故事？</p>
+      <p>What did you build on GitHub this year?</p>
       <div class="start">
-        <button class="primary" id="generate"><svg><use href="#github"/></svg><span>生成我的年报</span><svg class="arrow"><use href="#arrow"/></svg></button>
-        <button id="demo"><svg><use href="#play"/></svg><span>查看示例</span></button>
+        <button class="primary" id="generate"><svg><use href="#github"/></svg><span>Get my recap</span><svg class="arrow"><use href="#arrow"/></svg></button>
+        <button id="demo"><svg><use href="#play"/></svg><span>View demo</span></button>
       </div>
-      <label class="scope"><input type="checkbox" id="private" autocomplete="off"><i aria-hidden="true"></i><span>包含私有仓库</span></label>
+      <label class="scope"><input type="checkbox" id="private" autocomplete="off"><i aria-hidden="true"></i><span>Include private repositories</span></label>
     </section>
     <section id="story" hidden aria-live="polite" aria-atomic="true"></section>
   </main>
   <footer>
-    <button id="privacy"><svg><use href="#lock"/></svg>只读授权 <span>·</span> 数据与隐私</button>
-    <nav hidden aria-label="翻阅报告">
-      <button class="circle pill" id="prev" aria-label="上一页"><svg><use href="#arrow"/></svg></button>
+    <button id="privacy"><svg><use href="#lock"/></svg>Read-only access <span>·</span> Privacy</button>
+    <a id="source-link" class="pill" href="https://github.com/niuyi1017/github-year" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true"><use href="#github"/></svg><span class="source-text">View source</span>
+      <strong><svg viewBox="0 0 15 15" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h3v4h2v1h4v3h-2v2h-2v2h1v3H9v-2H6v2H3v-3h1v-2H2V8H0V5h4V4h2z"/></svg><span class="star-text">Star</span></strong>
+    </a>
+    <nav hidden aria-label="Report navigation">
+      <button class="circle pill" id="prev" aria-label="Previous page"><svg><use href="#arrow"/></svg></button>
       <div id="steps"></div>
-      <button id="contents" type="button">目录</button>
-      <button class="circle pill" id="next" aria-label="下一页"><svg><use href="#arrow"/></svg></button>
+      <button id="contents" type="button">Chapters</button>
+      <button class="circle pill" id="next" aria-label="Next page"><svg><use href="#arrow"/></svg></button>
     </nav>
-    <button class="pill" id="upgrade" hidden><svg><use href="#lock"/></svg><span>加入私有仓库</span></button>
+    <button class="pill" id="upgrade" hidden><svg><use href="#lock"/></svg><span>Add private repos</span></button>
   </footer>
   <dialog id="modal" aria-labelledby="dialog-title">
-    <button class="circle" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    <button class="circle" id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
     <h2 id="dialog-title"></h2><div id="dialog-content"></div>
   </dialog>
-  <noscript>请开启 JavaScript 以生成并阅读年报。</noscript>
+  <noscript>Enable JavaScript to view your recap. <span lang="zh-CN">请开启 JavaScript 以生成并阅读年报。</span></noscript>
 </body>
 </html>

@@ -47,6 +47,29 @@ test('Vercel guest mode has no setup, server-side username lookup or secret endp
   }
 })
 
+test('Vercel session defaults are per request and expose only language and a valid time zone',async t=>{
+  for (const env of [configured,{}]) {
+    const visit=await instance(t,env)
+    const defaults=async(country,timeZone)=>{
+      const response=await visit('/year?__endpoint=api/session','','GET',{
+        'x-vercel-ip-country':country,'x-vercel-ip-timezone':timeZone,
+        'x-vercel-ip-city':'ExampleCity','x-forwarded-for':'192.0.2.1'
+      })
+      assert.equal(response.status,200)
+      assert.match(response.headers['cache-control'],/no-store/)
+      assert.doesNotMatch(response.text,/ExampleCity|192\.0\.2\.1/)
+      return JSON.parse(response.text).region
+    }
+    assert.deepEqual(await defaults('CN','Asia/Urumqi'),{lang:'zh',timeZone:'Asia/Shanghai'})
+    assert.deepEqual(await defaults('US','America/New_York'),{lang:'en',timeZone:'America/New_York'})
+    assert.deepEqual(await defaults('GB','Invalid/Zone'),{lang:'en'})
+    assert.deepEqual(await defaults('JP',''),{lang:'en'})
+    for (const invalid of ['','cn','USA','XX','ZZ']) {
+      assert.equal(await defaults(invalid,'Asia/Shanghai'),undefined)
+    }
+  }
+})
+
 test('auth, callback, report and logout work across separate Vercel functions',async t=>{
   const first=await instance(t,configured)
   const next=await instance(t,configured,{fetchImpl:async()=>Response.json({access_token:'example-token',scope:''})})

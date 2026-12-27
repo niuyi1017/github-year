@@ -25,6 +25,7 @@ button:active{transform:translateY(2px)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #ffeb90;outline-offset:5px}
 [hidden],.symbols{display:none!important}
+.starting :is(header,main,footer),.reading #source-link{display:none}
 svg{width:1.25em;height:1.25em;flex:none}
 .line{stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .world,.sky,.world::after,#stars{position:fixed;inset:0;pointer-events:none}
@@ -91,6 +92,23 @@ main{padding:112px 0 100px;min-height:max(100svh,540px);display:flex;align-items
 #privacy span{margin:0 .25em}
 #privacy:hover{color:#fff}
 #privacy svg{width:16px}
+#source-link{white-space:nowrap;text-decoration:none;background:#100f43a8;transition:background-color .2s,border-color .2s}
+#source-link strong{display:flex;align-items:center;gap:.45em;border-left:1px solid #f2efff55;padding-left:.85em;margin-left:.2em;color:var(--warm);font-weight:600}
+#source-link strong svg{width:1em;height:1em}
+#source-link:is(:hover,:focus-visible){background:#302765;border-color:var(--warm)}
+@media(max-width:480px){
+  #source-link{font-size:12px;padding-inline:10px;gap:6px}
+  #source-link strong{padding-left:.5em;margin-left:0}
+  #privacy{gap:.25em;letter-spacing:0}
+  #privacy span{margin:0}
+}
+@media(max-width:410px){
+  #source-link>svg{display:none}
+}
+@media(max-width:374px){
+  #source-link .source-text{display:none}
+  #source-link>svg{display:block;width:17px;height:17px}
+}
 @media(min-aspect-ratio: 21/10){.bubble{top:18%}.sky{background-position:80% 56%}}
 @media(max-width:1020px){:root{--gutter:7.5vw} .start{gap:15px}.primary,.ghost{padding-inline:1em}.bubble{width:5.5vw}}
 @media(max-aspect-ratio: 6/5) and (min-width:761px){
@@ -108,7 +126,7 @@ main{padding:112px 0 100px;min-height:max(100svh,540px);display:flex;align-items
   .sky{top:auto;height:var(--landscape-h);background-position:94% bottom;background-size:cover;mask-image:linear-gradient(transparent,#000 31%)}
   .world::after,body.reading .world::after{background:linear-gradient(0deg,#05052ac9,transparent 12%)}
   header{top:max(env(safe-area-inset-top),3.4svh)}
-  footer{bottom:max(env(safe-area-inset-bottom),2.25svh);justify-content:center}
+  footer{bottom:max(env(safe-area-inset-bottom),2.25svh)}
   #brand{font-size:22px}
   .pill{font-size:13px;height:36px;padding:0 13px;gap:6px}
   .circle{width:36px;height:36px;padding:0}
@@ -361,6 +379,8 @@ html:lang(en) .actions{letter-spacing:0}
   .reading #status svg{width:13px}
 }
 @media(max-width:370px){
+  html:lang(en) #cover .start{gap:10px}
+  html:lang(en) #cover :is(.primary,#demo){font-size:13px;gap:.45em}
   #brand{font-size:18px}
   #language,#years,#logout,.reading #status{padding-inline:7px;font-size:11px}
   .reading #status svg,#upgrade svg,#years svg{display:none}

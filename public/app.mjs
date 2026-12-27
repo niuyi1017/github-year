@@ -2,25 +2,26 @@ import { displayYear, starlight } from './cover.mjs'
 import { exampleReport } from './demo.mjs'
 import { esc, icon, ranking } from './story.mjs'
 import {book,pane} from './book.mjs'
-import {flatImpact,snapshots} from './stats.mjs'
+import {dateAt,flatImpact,snapshots} from './stats.mjs'
 import {modelStatus,compose} from './insights.mjs'
 
-import {initialLanguage,rememberLanguage,errorText,warningsText} from './locale.mjs'
+import {languagePreference,regionDefaults,rememberLanguage,errorText,warningsText} from './locale.mjs'
 import {loadingView,progressDisplay,reportResponse} from './progress.mjs'
 
 const offline = document.documentElement.hasAttribute('data-offline')
 const staticSite = !offline && document.documentElement.hasAttribute('data-static')
 const $ = s => document.querySelector(s)
-const current = new Date().getFullYear()
 const params = new URLSearchParams(location.search)
 const field = $('#year')
-for (let y=current; y>=2008; y--) field.add(new Option(y + ' 年', y))
-if (Array.from(field.options).some(o => o.value === params.get('year'))) field.value = params.get('year')
-field.onchange = () => displayYear(field.value)
-displayYear(field.value)
+let selectedYear=params.get('year')
+field.onchange = () => {
+  selectedYear=field.value
+  displayYear(selectedYear)
+}
 starlight()
 
-const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai'
+let timeZone,lang
+let preferredLanguage=languagePreference(params.get('lang'))
 const modal = $('#modal')
 const panel = $('#dialog-content')
 const story = $('#story')
@@ -34,7 +35,6 @@ let demo = false
 let posterUrl
 let abortRequest
 let openedFrom,dialogPane,extrasAbort
-let lang = initialLanguage(params.get('lang'))
 const t = (zh,en)=>lang==='zh'?zh:en
 const message = code=>errorText(code,lang)
 const warnings = list=>esc(warningsText(list,lang))
@@ -49,9 +49,26 @@ function reflectUrl() {
   history.replaceState(null,'','?'+search)
 }
 
+function initializeCover() {
+  const defaults=regionDefaults(api.region)
+  lang=preferredLanguage || defaults.lang
+  timeZone=defaults.timeZone
+  const current=Number(dateAt(timeZone).slice(0,4))
+  if (field.options[0]?.value!==String(current)) {
+    field.replaceChildren()
+    for (let y=current; y>=2008; y--) field.add(new Option(y,y))
+    if (Array.from(field.options).some(o=>o.value===selectedYear)) field.value=selectedYear
+    displayYear(field.value)
+  }
+  localize()
+  document.body.classList.remove('starting')
+}
+
 function localize() {
   document.documentElement.lang=t('zh-CN','en')
   document.title=t('我的代码年报 · GitHub','My Year in Code · GitHub')
+  $('meta[name="description"]').content=t('用 GitHub 公开提交与自己选定的私有仓库，回顾最忙的一天、最晚的一次提交和最常回去的项目。',
+    'Rediscover your busiest day, latest commit and favorite projects with a recap of your public GitHub activity and selected private repositories.')
   const language=$('#language')
   language.textContent=t('EN','中文')
   language.lang=t('en','zh-CN')
@@ -59,6 +76,11 @@ function localize() {
   label('#language','Switch to English','切换到中文')
   label('#year','选择报告年份','Report year')
   label('#brand','GitHub 代码年报首页','GitHub Year in Code home')
+  const source=$('#source-link')
+  source.title=t('在 GitHub 查看源码，喜欢的话点个 Star（新标签页打开）','View the source and star this project on GitHub (opens in a new tab)')
+  source.setAttribute('aria-label',source.title)
+  $('#source-link .source-text').textContent=t('查看源码','View source')
+  $('#source-link .star-text').textContent=t('点个 Star','Star')
   label('#leave','回到首页','Back to home')
   label('nav','翻阅报告','Report navigation')
   label('#dismiss','关闭','Close')
@@ -87,6 +109,7 @@ function localizeAccess() {
 }
 $('#language').onclick=()=>{
   lang=t('en','zh')
+  preferredLanguage=lang
   rememberLanguage(lang)
   localize()
   if (report) {report.aiStatus=null;renderReport(index)}
@@ -167,7 +190,7 @@ function home() {
   $('nav').hidden = story.hidden = status.hidden = $('#leave').hidden = $('#upgrade').hidden = true
   $('#logout').hidden = !api.authenticated
   scope.checked=false
-  localize()
+  initializeCover()
   reflectUrl()
 }
 
@@ -682,19 +705,27 @@ document.addEventListener('wheel',e=>{
   lastWheel=now
 },{passive:true})
 
-const sessionReady = offline || staticSite ? Promise.resolve() : fetch('/api/session').then(res=>res.json()).then(data=>{
-  api = data
-  localizeAccess()
-  if (report) $('#upgrade').hidden=demo || report.mode==='full' || !api.fullAvailable
-  $('#logout').hidden = !api.authenticated || !!report
-}).catch(()=>{})
-localize()
+// Use the existing session request. A slow server must not block the demo
+// or change the time zone of a recap that is already open.
+const sessionReady = offline || staticSite ? Promise.resolve() : fetch('/api/session')
+  .then(res=>res.ok ? res.json() : null).catch(()=>null).then(data=>{
+    if (!data) return
+    api=data
+    if (report) $('#upgrade').hidden=demo || report.mode==='full' || !api.fullAvailable
+    else {
+      initializeCover()
+      if (modal.open && openedFrom===$('#privacy')) details()
+    }
+    $('#logout').hidden = !api.authenticated || !!report
+  })
+await Promise.race([sessionReady,new Promise(resolve=>setTimeout(resolve,650))])
+if (!timeZone) initializeCover()
 if (!offline) {
   if (params.get('demo')==='full') startDemo('full')
   else if (params.get('demo')==='1') startDemo('public')
   else if (!staticSite && (params.has('error') || params.has('connected'))) {
-    reflectUrl()
     await sessionReady
+    reflectUrl()
     if (params.has('error')) notice(message(params.get('error')))
     else if (params.get('mode')==='full' && api.fullSession) startFull()
     else if (api.authenticated && params.get('mode')!=='full') loadReport()

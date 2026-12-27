@@ -2,6 +2,46 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { exampleReport } from '../public/demo.mjs'
 import { chapters, ranking } from '../public/story.mjs'
+import { languagePreference, regionDefaults, rememberLanguage } from '../public/locale.mjs'
+import { dateAt } from '../public/stats.mjs'
+
+test('region controls both the default language and the report year across New Year',()=>{
+  const china=regionDefaults({lang:'zh',timeZone:'Asia/Urumqi'},'America/New_York')
+  const abroad=regionDefaults({lang:'en',timeZone:'America/Los_Angeles'},'Asia/Shanghai')
+  assert.deepEqual(china,{lang:'zh',timeZone:'Asia/Shanghai'})
+  assert.deepEqual(abroad,{lang:'en',timeZone:'America/Los_Angeles'})
+  const instant=new Date('2026-12-31T16:30:00Z')
+  assert.equal(dateAt(china.timeZone,instant),'2027-01-01')
+  assert.equal(dateAt(abroad.timeZone,instant),'2026-12-31')
+})
+
+test('device fallback distinguishes mainland zones from other regions and defaults to English',()=>{
+  assert.deepEqual(regionDefaults(null,'Asia/Urumqi'),{lang:'zh',timeZone:'Asia/Shanghai'})
+  for (const timeZone of ['Asia/Tokyo','Asia/Hong_Kong','Asia/Taipei','Europe/London','UTC']) {
+    assert.deepEqual(regionDefaults(null,timeZone),{lang:'en',timeZone})
+  }
+  assert.deepEqual(regionDefaults({lang:'en',timeZone:'Unknown/Zone'},'Asia/Shanghai'),{lang:'en',timeZone:'Asia/Shanghai'})
+  assert.deepEqual(regionDefaults(null,''),{lang:'en',timeZone:'UTC'})
+})
+
+test('explicit links take priority over saved language and blocked storage permits regional defaults',t=>{
+  const saved=new Map()
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  t.after(()=>{
+    if (original) Object.defineProperty(globalThis,'localStorage',original)
+    else delete globalThis.localStorage
+  })
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>saved.get(key),setItem:(key,value)=>saved.set(key,value)
+  }})
+  assert.equal(languagePreference(null),undefined)
+  rememberLanguage('zh')
+  assert.equal(languagePreference('invalid'),'zh')
+  assert.equal(languagePreference('en'),'en')
+  Object.defineProperty(globalThis,'localStorage',{get(){throw new Error('No storage')}})
+  assert.equal(languagePreference('zh'),'zh')
+  assert.equal(languagePreference(null),undefined)
+})
 
 for (const mode of ['public','full']) test(mode + ' report localizes all chapters, charts, badges and rankings', () => {
   const report = exampleReport(2024,'Asia/Shanghai',mode)

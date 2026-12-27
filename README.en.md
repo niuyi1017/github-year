@@ -8,6 +8,8 @@
 
 What were you working on at 2 a.m.? Who did you team up with again this year? Explore a year of GitHub activity in 16 illustrated chapters, then save a pixel-art poster of your favorite milestones.
 
+Enjoyed your recap? [Explore the source on GitHub](https://github.com/niuyi1017/github-year) and give the project a **Star**.
+
 ![A black cat wearing headphones at a laptop on a rooftop at sunset](docs/cover-en.png)
 
 **[Make your own recap](https://github-year-in-code.vercel.app/?lang=en)**. Choose a year, select **Get my recap** and sign in with GitHub. The public recap requires no app installation. You can add private repositories later.
@@ -19,6 +21,10 @@ What were you working on at 2 a.m.? Who did you team up with again this year? Ex
 ## Inside the recap
 
 Swipe on a phone, or use the arrow keys, scroll wheel or navigation controls on a desktop. Tap a day on the heatmap or a bar in a chart to see the numbers behind it. Switch between English and Simplified Chinese without fetching the report again.
+
+The [homepage](https://github-year-in-code.vercel.app/) defaults to English and the local time zone for your region. In mainland China it uses Simplified Chinese and Beijing time. A link with `?lang=en` or `?lang=zh` takes priority over your saved language. Switching languages leaves your time zone unchanged.
+
+Check **Privacy** on the homepage for the time zone used in your recap. Static sites, the offline demo and sessions without region information use the device time zone to choose defaults. If neither source is available, the app uses English and UTC.
 
 | Chapters | Topics |
 | --- | --- |
@@ -66,7 +72,7 @@ If you already have an app or the wizard could not save the file, use [.env.exam
 The [annual recap](server/report.mjs) counts commits you authored, including merge commits. It searches [indexed public default branches](https://docs.github.com/en/search-github/searching-on-github/searching-commits) and reads the [default branch of each selected private repository](https://docs.github.com/en/rest/commits/commits#list-commits).
 
 - **Projects and languages.** A commit SHA counts once. If several repositories contain it, the app gives priority to private copies, then repositories you own, then non-forks. Each repository with a counted commit is a project. Language totals group commits by the repository’s current primary language.
-- **Days and nights.** The app converts the author timestamp to your browser’s time zone. Calendar days and streaks roll over at midnight. The latest-night ranking rolls over at 4 a.m., so 3 a.m. ranks later than 11 p.m. The recap shows the actual date. Commit timestamps cannot measure hours worked.
+- **Days and nights.** The app converts the author timestamp to the recap’s time zone. Calendar days and streaks roll over at midnight. The latest-night ranking rolls over at 4 a.m., so 3 a.m. ranks later than 11 p.m. The recap shows the actual date. Commit timestamps cannot measure hours worked.
 - **Coverage.** GitHub [caps search results per query](https://docs.github.com/en/rest/search/search). The app splits large date ranges across up to 24 public searches when signed in or 9 as a guest. Private repositories share 150 pages of 100 commits. Private queries include a 31-day margin on either side of the year before filtering by author date. Rebases and cherry-picks beyond that margin can be missed.
 
 ### Public insights after sign-in

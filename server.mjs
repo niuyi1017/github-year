@@ -159,7 +159,7 @@ async function getReport(req, res, auth, reportBuilder, session, { year, timeZon
   }
 }
 
-export function createYearHandler({ baseUrl, clientId, clientSecret, appClientId, appClientSecret, appSlug, sessionSecret, fetchImpl, extraBuilders, reportBuilder = buildReport, setupLauncher }) {
+export function createYearHandler({ baseUrl, clientId, clientSecret, appClientId, appClientSecret, appSlug, sessionSecret, fetchImpl, extraBuilders, reportBuilder = buildReport, setupLauncher, regionFor }) {
   const base = new URL(baseUrl)
   const loopback = ['127.0.0.1', 'localhost'].includes(base.hostname)
   if (base.href !== base.origin + '/' || (base.protocol !== 'https:' && !(loopback && base.protocol === 'http:'))) {
@@ -231,6 +231,7 @@ export function createYearHandler({ baseUrl, clientId, clientSecret, appClientId
       const session = auth.session(req)
       return json(res, 200, {
         configured:auth.configured, authenticated:Boolean(session), publicLookup,
+        region:regionFor?.(req),
         ...(sessionSecret && {sealedSession:true}),
         fullAvailable:auth.fullAvailable, fullSession:Boolean(session?.full),
         ...(!loopback && {shareUrl:base.href}),
