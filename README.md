@@ -131,7 +131,7 @@ npm run local
 - [浏览器入口](public/index.html)、[统计模块](server/report.mjs)、[会话与授权](server/auth.mjs)、[仓库范围核验](server/installations.mjs)、[本机注册向导](setup.mjs)、[分享海报](public/poster.mjs)、[视觉素材记录](docs/art.md)。
 - `npm test` 运行 [Node 测试](test/)。修改前端后运行 `npm run demo`，由[构建脚本](build-demo.mjs)重新生成离线示例。
 - `npm run package:source` 使用系统 `tar` 工具，按[发布清单](release.mjs)重新构建示例并生成 `dist/github-year-2.0.0.tgz`。打包不需要密钥。发布前还需核对提交历史、素材许可和截图。
-- [持续集成](.github/workflows/ci.yml)在 Node.js 22 和 24 上运行测试、静态版与 Vercel 构建、源码打包和离线示例一致性检查。此流程不发布网站。
+- [持续集成](.github/workflows/ci.yml)在 Node.js 22 和 24 上运行测试、静态版与 Vercel 构建、源码打包和离线示例一致性检查。推送到 `main` 后，两组检查全部通过才会自动发布到 Vercel 生产站。PR 和手动触发的检查不会发布。可[查看运行记录](https://github.com/niuyi1017/github-year/actions/workflows/ci.yml)或参考[自托管配置](docs/deployment.md#自动发布到-vercel)。
 - 测试通过模拟 GitHub 响应覆盖授权回调、私有仓库和权限变化。上线前请按[公网部署指南](docs/deployment.md)使用测试账号完成真实授权、安装、撤销和海报扫码验证。
 
 ## 参与与许可

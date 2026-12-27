@@ -31,3 +31,54 @@ jobs:
         run: |
           npm run package:source
           git diff --exit-code -- demo.html
+
+  deploy:
+    name: Deploy production
+    needs: verify
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !github.event.deleted && vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: vercel-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm run build:vercel
+      - run: npm install --global --ignore-scripts --no-audit --no-fund vercel@69.10.0
+      - name: Skip superseded commits and stale reruns
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$tip" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $GITHUB_SHA because main now points to $tip." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Authenticate with Vercel using GitHub OIDC
+        if: steps.head.outputs.current == 'true'
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: https://github.com/${{ github.repository_owner }}
+      - name: Publish the prebuilt site and function
+        if: steps.head.outputs.current == 'true'
+        run: |
+          vercel deploy --prebuilt --prod --yes \
+            --meta "sourceCommit=$GITHUB_SHA" \
+            --meta "sourceRun=$GITHUB_RUN_ID"

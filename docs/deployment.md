@@ -35,6 +35,30 @@ vercel deploy --prebuilt --prod
 
 Vercel 可能使用不同实例处理授权和回调。[会话模块](../server/auth.mjs)将 PKCE 信息与用户会话分别加密后存入短期 `Secure`、`HttpOnly`、`SameSite=Lax` Cookie。登录过程最长 10 分钟，授权会话最长 30 分钟。退出会清除该浏览器的 Cookie。不同实例不共享吊销记录，已复制的 Cookie 可能在其他实例上继续有效至过期。必要时在 GitHub 撤销授权。轮换 `SESSION_SECRET` 并重新部署会使旧 Cookie 在新部署上失效。请勿将生产凭据注入预览环境。
 
+### 自动发布到 Vercel
+
+本仓库由 [GitHub Actions](../.github/workflows/ci.yml) 发布。推送或合并到 `main` 后，Node.js 22 和 24 两组测试与构建都通过，才会执行 `Deploy production`。任务串行执行，发布前会核对 `main` 最新提交，避免旧任务重跑时回退站点。PR、手动检查和没有配置项目变量的副本不会发布。
+
+自托管时，先按上节确认目标项目能正常上线。采用本流程时不要同时给同一项目配置 Vercel 原生 Git 自动发布，否则一次推送可能触发两次构建。
+
+1. 在仓库的 **Settings → Secrets and variables → Actions → Variables** 添加 `VERCEL_ORG_ID` 和 `VERCEL_PROJECT_ID`。两个标识取自已绑定项目的 `.vercel/project.json` 中的 `orgId` 与 `projectId`。请勿提交整个目录。
+2. 在 Vercel 团队中创建仅对目标项目生效的 [OIDC 策略](https://vercel.com/docs/cli/oidc)。以下命令使用已登录的 GitHub CLI 和 Vercel CLI，在仓库根目录运行。将 `TEAM_SLUG` 和 `PROJECT_ID` 替换为自己的团队标识与项目 ID。
+
+```sh
+repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+repo_id=$(gh api "repos/$repo" --jq .id)
+vercel oidc-policies create --name github-year-main --scope TEAM_SLUG \
+  --project PROJECT_ID --command deploy \
+  --issuer https://token.actions.githubusercontent.com \
+  --claim "aud=https://github.com/${repo%/*}" --claim "repository=$repo" \
+  --claim "repository_id=$repo_id" --claim ref=refs/heads/main \
+  --claim event_name=push \
+  --claim "workflow_ref=$repo/.github/workflows/ci.yml@refs/heads/main"
+```
+
+3. 推送改动后，在仓库 Actions 中查看 `CI → Deploy production`。任务使用短期令牌执行 `vercel deploy --prebuilt --prod`。GitHub App 凭据和会话密钥只保留在 Vercel Production 环境，无需把它们或长期 Vercel 令牌发给 Actions。
+4. 在 Vercel 核对部署状态、生产域名和 `sourceCommit`，再按下文验收。若更换分支、仓库或工作流路径，需同步调整策略。要暂停后续发布，可移除一个部署变量。若需撤销授权，在 Vercel 停用对应 OIDC 策略。
+
 ## 使用纯静态托管
 
 运行 `npm run build:pages`，只发布 `dist/pages/` 目录内的文件。可以挂在仓库子路径下。浏览器直连 GitHub REST API，查询真实公开数据，不需要也不接受访问令牌。该版本没有授权回调，不提供账号扩展查询或私有仓库访问。子路径站点隐藏海报二维码，以免指向域名下的其他站点。
@@ -157,4 +181,4 @@ GitHub 的 [Contents 只读权限](https://docs.github.com/en/rest/commits/commi
 
 发布前用 `tar -tzf dist/github-year-2.0.0.tgz` 核对文件列表，复查包含的示例、截图和拟公开的提交历史。只公开源码、模拟数据、必要素材和空值模板。请将 `.env`、私钥、证书、令牌、日志、用户报告及真实私有仓库名称排除在源码、构建产物和公开附件之外。若凭据曾泄露，立即[轮换相关凭据](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/best-practices-for-creating-a-github-app)。
 
-保留项目的 [MIT 许可证](../LICENSE)、[素材与字体说明](art.md)、[二维码组件的 MIT 声明](../public/qr.mjs)和[其他第三方许可](../THIRD_PARTY_NOTICES.md)。提交前请阅读[贡献指南](../CONTRIBUTING.md)。公开仓库的 [CI](../.github/workflows/ci.yml) 只测试和构建，生产发布需单独执行。
+保留项目的 [MIT 许可证](../LICENSE)、[素材与字体说明](art.md)、[二维码组件的 MIT 声明](../public/qr.mjs)和[其他第三方许可](../THIRD_PARTY_NOTICES.md)。提交前请阅读[贡献指南](../CONTRIBUTING.md)。合并到 `main` 会触发[自动发布](#自动发布到-vercel)。
